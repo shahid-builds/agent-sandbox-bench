@@ -126,11 +126,13 @@ const ms = (a: number, b: number) => Math.round(b - a);
 const lastCreate = new Map<string, number>();
 const created = new Map<string, number>();
 const capped = (p: Provider) => p.createsPerDay != null && (created.get(p.slug) ?? 0) >= p.createsPerDay;
+// Called before a test starts its clock, so the wait for a provider's creation limit is never timed.
+async function throttle(p: Provider) {
+  const wait = (lastCreate.get(p.slug) ?? -Infinity) + (p.minCreateIntervalMs ?? 0) - Date.now();
+  if (wait > 0) await sleep(wait);
+}
 async function create(p: Provider): Promise<Sandbox> {
   created.set(p.slug, (created.get(p.slug) ?? 0) + 1);
-  const gap = p.minCreateIntervalMs ?? 0;
-  const wait = (lastCreate.get(p.slug) ?? -Infinity) + gap - Date.now();
-  if (wait > 0) await sleep(wait);
   lastCreate.set(p.slug, Date.now());
   return withTimeout(p.create(), 300_000, 'create', (late) => void late.destroy().catch(() => {}));
 }
@@ -182,6 +184,7 @@ function write(row: Row) {
 const probes: Record<string, Record<string, string>> = {};
 
 async function coldStart(p: Provider, round: number) {
+  await throttle(p);
   const started = new Date().toISOString();
   let sb: Sandbox | undefined;
   const t0 = performance.now();
@@ -207,6 +210,7 @@ async function coldStart(p: Provider, round: number) {
 
 async function pauseResume(p: Provider, round: number) {
   const ps = p.pause!;
+  await throttle(p);
   const started = new Date().toISOString();
   let sb: Sandbox | undefined;
   try {
@@ -251,6 +255,7 @@ async function pauseResume(p: Provider, round: number) {
 }
 
 async function task(p: Provider, round: number) {
+  await throttle(p);
   const started = new Date().toISOString();
   let sb: Sandbox | undefined;
   try {
@@ -367,6 +372,7 @@ async function main() {
   // One untimed warm-up sandbox per provider first, so one-time work such as importing an image into the
   // provider's registry is not counted in round 1. Its row is kept with test "warmup" and left out of the summary.
   for (const p of providers.filter((p) => p.createsPerDay == null)) {
+    await throttle(p);
     const t = performance.now();
     let sb: Sandbox | undefined;
     try {

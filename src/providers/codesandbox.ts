@@ -113,7 +113,7 @@ const provider: Provider = {
 
   async cleanup() {
     const api = sdk();
-    const { sandboxes }: { sandboxes: SandboxInfo[] } = await api.sandboxes.list({ tags: [TAG], limit: 500 });
+    const { sandboxes }: { sandboxes: SandboxInfo[] } = await api.sandboxes.list({ tags: [TAG], limit: 200, pagination: { page: 1, pageSize: 50 } });
     const ids = sandboxes.filter((s) => s.tags.includes(TAG) || s.title?.startsWith('bench-')).map((s) => s.id);
     for (const id of ids) await api.sandboxes.delete(id);
     return ids.length;
