@@ -44,7 +44,7 @@ class LumiBox implements Sandbox {
 
 const provider: Provider = {
   slug: 'lumicloud',
-  name: 'LumiCloud (LumiCage)',
+  name: 'LumiCage',
   sdkPackage: 'e2b',
   env: ['BENCH_LUMICLOUD_API_KEY'],
   config: "Default 'base' template (E2B's base image with git and Node.js, 2 vCPU / 1 GiB), Singapore, the only region.",

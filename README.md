@@ -49,7 +49,7 @@ On GitHub: fork this repo, add the `BENCH_*` secrets you have under Settings →
 | Freestyle | `freestyle` | `BENCH_FREESTYLE_API_KEY` |
 | Isorun | `isorun` | `BENCH_ISORUN_API_KEY` |
 | LangSmith Sandboxes | `langsmith-sandboxes` | `BENCH_LANGSMITH_API_KEY` |
-| LumiCloud (LumiCage) | `lumicloud` | `BENCH_LUMICLOUD_API_KEY` |
+| LumiCage (formerly LumiCloud) | `lumicloud` | `BENCH_LUMICLOUD_API_KEY` |
 | MIOSA | `miosa` | `BENCH_MIOSA_API_KEY` |
 | Modal Sandboxes | `modal` | `BENCH_MODAL_TOKEN_ID`, `BENCH_MODAL_TOKEN_SECRET` |
 | PC Place | `pc-place` | `BENCH_PCPLACE_API_KEY` |
