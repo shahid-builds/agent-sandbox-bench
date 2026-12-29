@@ -52,6 +52,14 @@ jobs:
           BENCH_FREESTYLE_API_KEY: ${{ secrets.BENCH_FREESTYLE_API_KEY }}
           BENCH_UPSTASH_BOX_API_KEY: ${{ secrets.BENCH_UPSTASH_BOX_API_KEY }}
           BENCH_CSB_API_KEY: ${{ secrets.BENCH_CSB_API_KEY }}
+          BENCH_PCPLACE_API_KEY: ${{ secrets.BENCH_PCPLACE_API_KEY }}
+          BENCH_LUMICLOUD_API_KEY: ${{ secrets.BENCH_LUMICLOUD_API_KEY }}
+          BENCH_ARCHIL_API_KEY: ${{ secrets.BENCH_ARCHIL_API_KEY }}
+          BENCH_MIOSA_API_KEY: ${{ secrets.BENCH_MIOSA_API_KEY }}
+          BENCH_UNO_API_KEY: ${{ secrets.BENCH_UNO_API_KEY }}
+          BENCH_ISORUN_API_KEY: ${{ secrets.BENCH_ISORUN_API_KEY }}
+          BENCH_LANGSMITH_API_KEY: ${{ secrets.BENCH_LANGSMITH_API_KEY }}
+          BENCH_CREATEOS_API_KEY: ${{ secrets.BENCH_CREATEOS_API_KEY }}
         run: node --import tsx src/bench.ts --providers "$PROVIDERS" --cold "$COLD" --pause "$PAUSE" --task "$TASK" --out "results/$(date -u +%F)"
       - uses: actions/upload-artifact@v4
         if: always()

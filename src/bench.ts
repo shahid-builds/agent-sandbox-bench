@@ -9,6 +9,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { cpus, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import type { Provider, Sandbox } from './types.ts';
@@ -25,6 +26,14 @@ export const ALL = [
   'freestyle',
   'upstash-box',
   'codesandbox',
+  'pc-place',
+  'lumicloud',
+  'archil',
+  'miosa',
+  'uno',
+  'isorun',
+  'langsmith-sandboxes',
+  // 'createos' is left out of the default run: its free tier allows 10 new sandboxes a day, fewer than 30 cold starts.
 ];
 
 // ---------- the fixed workload ----------
@@ -115,7 +124,10 @@ const ms = (a: number, b: number) => Math.round(b - a);
 
 // Every create goes through here, so a provider's free-tier creation limit is respected without timing the wait.
 const lastCreate = new Map<string, number>();
+const created = new Map<string, number>();
+const capped = (p: Provider) => p.createsPerDay != null && (created.get(p.slug) ?? 0) >= p.createsPerDay;
 async function create(p: Provider): Promise<Sandbox> {
+  created.set(p.slug, (created.get(p.slug) ?? 0) + 1);
   const gap = p.minCreateIntervalMs ?? 0;
   const wait = (lastCreate.get(p.slug) ?? -Infinity) + gap - Date.now();
   if (wait > 0) await sleep(wait);
@@ -322,6 +334,8 @@ async function main() {
       location: await location(),
       github_runner: process.env.RUNNER_OS ? `${process.env.RUNNER_OS} ${process.env.RUNNER_ARCH} (${process.env.ImageOS ?? 'GitHub-hosted'} ${process.env.ImageVersion ?? ''})`.trim() : null,
       node: process.version,
+      cpus: cpus().length,
+      mem_gib: Math.round(totalmem() / 2 ** 30),
     },
     harness_commit: process.env.GITHUB_SHA ?? safe(() => execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()),
     options: { ...opts, out: undefined },
@@ -352,7 +366,7 @@ async function main() {
 
   // One untimed warm-up sandbox per provider first, so one-time work such as importing an image into the
   // provider's registry is not counted in round 1. Its row is kept with test "warmup" and left out of the summary.
-  for (const p of providers) {
+  for (const p of providers.filter((p) => p.createsPerDay == null)) {
     const t = performance.now();
     let sb: Sandbox | undefined;
     try {
@@ -365,11 +379,15 @@ async function main() {
     }
     await destroyQuietly(sb);
   }
-  for (let r = 1; r <= opts.cold; r++) for (const p of shuffle(providers)) await coldStart(p, r);
+  const open = (ps: Provider[]) => ps.filter((p) => !capped(p));
+  for (let r = 1; r <= opts.cold; r++) for (const p of shuffle(open(providers))) await coldStart(p, r);
   saveMeta();
-  const pausers = providers.filter((p) => p.pause);
-  for (let r = 1; r <= opts.pause; r++) for (const p of shuffle(pausers)) await pauseResume(p, r);
-  for (let r = 1; r <= opts.task; r++) for (const p of shuffle(providers)) await task(p, r);
+  for (let r = 1; r <= opts.pause; r++) for (const p of shuffle(open(providers.filter((p) => p.pause)))) await pauseResume(p, r);
+  for (let r = 1; r <= opts.task; r++) for (const p of shuffle(open(providers))) await task(p, r);
+  for (const p of providers.filter(capped)) {
+    meta.skipped[p.slug] = `stopped after ${p.createsPerDay} sandboxes: the free tier allows ${p.createsPerDay} new sandboxes a day`;
+    log(`${p.slug}: ${meta.skipped[p.slug]}`);
+  }
 
   await sweep();
   meta.finished_utc = new Date().toISOString();

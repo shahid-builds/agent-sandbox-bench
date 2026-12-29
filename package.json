@@ -10,11 +10,15 @@
     "@codesandbox/sdk": "^2.4.2",
     "@daytona/sdk": "^2.22.0",
     "@fly/sprites": "^0.3.0",
+    "@miosa/sdk": "^3.20.1",
     "@tensorlakeai/tensorlake": "^0.6.6",
     "@upstash/box": "^0.8.4",
     "@vercel/sandbox": "^5.4.1",
+    "archil": "^0.2.9",
     "e2b": "^2.68.0",
     "freestyle": "^0.2.29",
+    "isorun": "^1.0.3",
+    "langsmith": "^0.16.3",
     "modal": "^0.12.1"
   },
   "devDependencies": {

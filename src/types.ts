@@ -47,6 +47,11 @@ export interface Provider {
    */
   minCreateIntervalMs?: number;
   /**
+   * For free tiers that cap new sandboxes per day: the runner creates at most this many in one run (cold
+   * starts first, with no warm-up), then skips the provider's remaining tests and records why.
+   */
+  createsPerDay?: number;
+  /**
    * Shell command run before the task when the image lacks git or Node.js (for example an apt-get
    * install). Timed separately as setup_ms and not counted in task_ms.
    */

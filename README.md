@@ -19,6 +19,7 @@ The task clones [expressjs/express](https://github.com/expressjs/express) at tag
 - One sandbox at a time. Each sandbox is created for one measurement and deleted after it, so no run reuses a warm sandbox.
 - Rounds are interleaved: in each round every provider runs once, in a random order (the seed is saved), so all providers share the same hours and network conditions.
 - Each provider uses its default image or template unless it lacks git and Node.js, and the default size unless its create call accepts a size directly. The image, size and region of each provider are in [`src/providers`](src/providers) and in each run's `meta-*.json`, together with the vCPU count, memory and OS the sandbox reported.
+- A provider whose free tier caps new sandboxes per day (`createsPerDay` in its adapter) gets only that many creates per run, all used for cold starts and with no warm-up; its other tests are recorded as skipped. CreateOS (10 a day) is left out of the default run for that reason.
 - Failed runs are kept in the CSV with their error and left out of the timings. Medians and p90 use only successful runs; p90 is the nearest-rank value.
 - Credentials and the runner's IP address are never written to the results.
 
@@ -38,14 +39,22 @@ On GitHub: fork this repo, add the `BENCH_*` secrets you have under Settings →
 
 | Provider | Slug | Environment variables |
 | --- | --- | --- |
+| Archil | `archil` | `BENCH_ARCHIL_API_KEY` |
 | Blaxel | `blaxel` | `BENCH_BLAXEL_API_KEY`, `BENCH_BLAXEL_WORKSPACE` |
 | CodeSandbox | `codesandbox` | `BENCH_CSB_API_KEY` |
+| CreateOS Sandbox | `createos` | `BENCH_CREATEOS_API_KEY` |
 | Daytona v2 | `daytona-v2` | `BENCH_DAYTONA_API_KEY` |
 | E2B | `e2b` | `BENCH_E2B_API_KEY` |
 | Fly.io Sprites | `fly-sprites` | `BENCH_SPRITES_TOKEN` |
 | Freestyle | `freestyle` | `BENCH_FREESTYLE_API_KEY` |
+| Isorun | `isorun` | `BENCH_ISORUN_API_KEY` |
+| LangSmith Sandboxes | `langsmith-sandboxes` | `BENCH_LANGSMITH_API_KEY` |
+| LumiCloud (LumiCage) | `lumicloud` | `BENCH_LUMICLOUD_API_KEY` |
+| MIOSA | `miosa` | `BENCH_MIOSA_API_KEY` |
 | Modal Sandboxes | `modal` | `BENCH_MODAL_TOKEN_ID`, `BENCH_MODAL_TOKEN_SECRET` |
+| PC Place | `pc-place` | `BENCH_PCPLACE_API_KEY` |
 | Tensorlake Sandboxes | `tensorlake` | `BENCH_TENSORLAKE_API_KEY` |
+| Uno | `uno` | `BENCH_UNO_API_KEY` |
 | Upstash Box | `upstash-box` | `BENCH_UPSTASH_BOX_API_KEY` |
 | Vercel Sandbox | `vercel-sandbox` | `BENCH_VERCEL_TOKEN`, `BENCH_VERCEL_TEAM_ID`, `BENCH_VERCEL_PROJECT_ID` |
 
