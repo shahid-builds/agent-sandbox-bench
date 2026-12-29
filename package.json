@@ -1,0 +1,25 @@
+{
+  "name": "agent-sandbox-bench",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@blaxel/core": "^0.3.51",
+    "@codesandbox/sdk": "^2.4.2",
+    "@daytona/sdk": "^2.22.0",
+    "@fly/sprites": "^0.3.0",
+    "@tensorlakeai/tensorlake": "^0.6.6",
+    "@upstash/box": "^0.8.4",
+    "@vercel/sandbox": "^5.4.1",
+    "e2b": "^2.68.0",
+    "freestyle": "^0.2.29",
+    "modal": "^0.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2"
+  }
+}

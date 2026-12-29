@@ -1,0 +1,60 @@
+name: bench
+
+# Runs the whole benchmark on one GitHub-hosted runner, so every provider is measured from the same
+# machine, region and network in one session. Start it from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+    inputs:
+      providers:
+        description: "Comma-separated provider slugs, or all"
+        default: all
+      cold:
+        description: "Cold-start rounds"
+        default: "30"
+      pause:
+        description: "Pause/resume rounds"
+        default: "10"
+      task:
+        description: "Task rounds (clone, install, test)"
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Run benchmark
+        env:
+          PROVIDERS: ${{ inputs.providers }}
+          COLD: ${{ inputs.cold }}
+          PAUSE: ${{ inputs.pause }}
+          TASK: ${{ inputs.task }}
+          BENCH_E2B_API_KEY: ${{ secrets.BENCH_E2B_API_KEY }}
+          BENCH_DAYTONA_API_KEY: ${{ secrets.BENCH_DAYTONA_API_KEY }}
+          BENCH_MODAL_TOKEN_ID: ${{ secrets.BENCH_MODAL_TOKEN_ID }}
+          BENCH_MODAL_TOKEN_SECRET: ${{ secrets.BENCH_MODAL_TOKEN_SECRET }}
+          BENCH_VERCEL_TOKEN: ${{ secrets.BENCH_VERCEL_TOKEN }}
+          BENCH_VERCEL_TEAM_ID: ${{ secrets.BENCH_VERCEL_TEAM_ID }}
+          BENCH_VERCEL_PROJECT_ID: ${{ secrets.BENCH_VERCEL_PROJECT_ID }}
+          BENCH_BLAXEL_API_KEY: ${{ secrets.BENCH_BLAXEL_API_KEY }}
+          BENCH_BLAXEL_WORKSPACE: ${{ secrets.BENCH_BLAXEL_WORKSPACE }}
+          BENCH_SPRITES_TOKEN: ${{ secrets.BENCH_SPRITES_TOKEN }}
+          BENCH_TENSORLAKE_API_KEY: ${{ secrets.BENCH_TENSORLAKE_API_KEY }}
+          BENCH_FREESTYLE_API_KEY: ${{ secrets.BENCH_FREESTYLE_API_KEY }}
+          BENCH_UPSTASH_BOX_API_KEY: ${{ secrets.BENCH_UPSTASH_BOX_API_KEY }}
+          BENCH_CSB_API_KEY: ${{ secrets.BENCH_CSB_API_KEY }}
+        run: node --import tsx src/bench.ts --providers "$PROVIDERS" --cold "$COLD" --pause "$PAUSE" --task "$TASK" --out "results/$(date -u +%F)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ github.run_id }}
+          path: results/
