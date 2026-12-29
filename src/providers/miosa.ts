@@ -41,6 +41,20 @@ class MiosaBox implements Sandbox {
       await this.inner.destroy();
     } catch (e) {
       if (!(e instanceof NotFoundError)) throw e;
+      return;
+    }
+    // The free plan caps memory running at once (8 GiB), and a deleted sandbox counts until it is gone,
+    // so wait for that before the next create. The runner does not time this wait.
+    const deadline = Date.now() + 120_000;
+    while (Date.now() < deadline) {
+      try {
+        await this.inner.refresh();
+      } catch (e) {
+        if (e instanceof NotFoundError) return;
+        throw e;
+      }
+      if (this.inner.state === 'destroyed') return;
+      await new Promise((r) => setTimeout(r, 500));
     }
   }
 }
