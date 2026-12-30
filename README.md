@@ -72,3 +72,9 @@ Each run appends rows to `results/<date>/runs.csv` and writes `meta-<run>.json` 
 - Providers change fast. Every result carries its date and SDK version; rerun before you rely on an old number.
 
 Run by [AI Sandbox Hunt](https://aisandboxhunt.com). No provider paid for, reviewed or sponsored this benchmark, and none supplied credits for it; it runs on the free tier every new account gets.
+
+## Runs
+
+| Date | Where | Providers | Results |
+| --- | --- | --- | --- |
+| 2026-12-30 | One cloud machine (2 vCPU, 4 GiB) in The Dalles, Oregon, US, Google Cloud network | E2B, Freestyle, MIOSA, LumiCage, Fly.io Sprites, PC Place (cold start only) | [summary](results/2026-12-30/summary.md), [raw CSV](results/2026-12-30/runs.csv) |

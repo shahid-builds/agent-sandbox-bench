@@ -1,0 +1,572 @@
+{
+  "started_utc": "2026-12-30T19:37:59.475Z",
+  "finished_utc": "2026-12-30T20:14:48.467Z",
+  "runs": [
+    {
+      "run_id": "local-myajewby",
+      "runner": {
+        "location": {
+          "city": "The Dalles",
+          "region": "Oregon",
+          "country": "US",
+          "network": "Google LLC"
+        },
+        "github_runner": null,
+        "node": "v26.15.1",
+        "cpus": 2,
+        "mem_gib": 4
+      },
+      "harness_commit": "2f361413eaa6dbf9be1026eccfcabe3a47d2eb79",
+      "options": {
+        "providers": [
+          "e2b",
+          "freestyle",
+          "fly-sprites",
+          "lumicloud",
+          "miosa",
+          "pc-place"
+        ],
+        "cold": 30,
+        "pause": 10,
+        "task": 5,
+        "pausedSeconds": 10,
+        "seed": 659479086
+      },
+      "skipped": {
+        "pc-place": "stopped after 30 sandboxes: the free tier allows 30 new sandboxes a day"
+      }
+    }
+  ],
+  "workload": {
+    "cold_command": "echo ready",
+    "task": {
+      "repo": "https://github.com/expressjs/express.git",
+      "ref": "v5.1.0",
+      "dir": "/tmp/bench-express"
+    },
+    "paused_seconds": 10
+  },
+  "providers": {
+    "e2b": {
+      "name": "E2B",
+      "sdk": "e2b",
+      "sdk_version": "2.68.0",
+      "config": "Default 'base' template (Debian with Node.js and git, 2 vCPU / 512 MiB), default region.",
+      "pause": "explicit",
+      "probe": {
+        "vcpu": "2",
+        "mem_mib": "473",
+        "arch": "x86_64",
+        "os": "Debian GNU/Linux 12 (bookworm)",
+        "git": "2.39.5",
+        "node": "v20.9.0"
+      },
+      "cold_start": {
+        "runs": 30,
+        "failed": 0,
+        "first_output_ms": {
+          "n": 30,
+          "median": 533,
+          "p90": 582,
+          "min": 444,
+          "max": 745
+        },
+        "create_ms": {
+          "n": 30,
+          "median": 357,
+          "p90": 408,
+          "min": 299,
+          "max": 586
+        },
+        "errors": []
+      },
+      "pause_resume": {
+        "kind": "explicit",
+        "runs": 10,
+        "failed": 0,
+        "pause_ms": {
+          "n": 10,
+          "median": 332,
+          "p90": 474,
+          "min": 310,
+          "max": 573
+        },
+        "resume_ms": {
+          "n": 10,
+          "median": 478,
+          "p90": 500,
+          "min": 426,
+          "max": 504
+        },
+        "memory_kept": 10,
+        "disk_kept": 10,
+        "errors": []
+      },
+      "task": {
+        "runs": 5,
+        "failed": 0,
+        "task_ms": {
+          "n": 5,
+          "median": 13628,
+          "p90": 14399,
+          "min": 11937,
+          "max": 14399
+        },
+        "clone_ms": {
+          "n": 5,
+          "median": 460,
+          "p90": 490,
+          "min": 407,
+          "max": 490
+        },
+        "setup_ms": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "install_ms": {
+          "n": 5,
+          "median": 9997,
+          "p90": 10688,
+          "min": 8664,
+          "max": 10688
+        },
+        "test_ms": {
+          "n": 5,
+          "median": 3225,
+          "p90": 3320,
+          "min": 2814,
+          "max": 3320
+        },
+        "tests_passed": 1231,
+        "errors": []
+      }
+    },
+    "fly-sprites": {
+      "name": "Fly.io Sprites",
+      "sdk": "@fly/sprites",
+      "sdk_version": "0.3.0",
+      "config": "Sprites base image (Ubuntu with Node.js and git), default size (8 vCPU and 8 GB RAM on Sprites 2), default region (Sprites 2 runs only in iad, Virginia).",
+      "pause": "auto-idle",
+      "probe": {
+        "vcpu": "8",
+        "mem_mib": "7963",
+        "arch": "x86_64",
+        "os": "Ubuntu 26.04.1 LTS",
+        "git": "2.53.0",
+        "node": "v26.10.0"
+      },
+      "cold_start": {
+        "runs": 30,
+        "failed": 0,
+        "first_output_ms": {
+          "n": 30,
+          "median": 2006,
+          "p90": 2520,
+          "min": 1720,
+          "max": 2733
+        },
+        "create_ms": {
+          "n": 30,
+          "median": 1876,
+          "p90": 2394,
+          "min": 1580,
+          "max": 2598
+        },
+        "errors": []
+      },
+      "pause_resume": {
+        "kind": "auto-idle",
+        "runs": 10,
+        "failed": 0,
+        "pause_ms": {
+          "n": 10,
+          "median": 27145,
+          "p90": 27304,
+          "min": 27089,
+          "max": 27607
+        },
+        "resume_ms": {
+          "n": 10,
+          "median": 1386,
+          "p90": 1462,
+          "min": 1321,
+          "max": 1690
+        },
+        "memory_kept": 10,
+        "disk_kept": 10,
+        "errors": []
+      },
+      "task": {
+        "runs": 5,
+        "failed": 0,
+        "task_ms": {
+          "n": 5,
+          "median": 10182,
+          "p90": 10750,
+          "min": 9803,
+          "max": 10750
+        },
+        "clone_ms": {
+          "n": 5,
+          "median": 503,
+          "p90": 533,
+          "min": 460,
+          "max": 533
+        },
+        "setup_ms": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "install_ms": {
+          "n": 5,
+          "median": 6860,
+          "p90": 7546,
+          "min": 6644,
+          "max": 7546
+        },
+        "test_ms": {
+          "n": 5,
+          "median": 2714,
+          "p90": 2852,
+          "min": 2688,
+          "max": 2852
+        },
+        "tests_passed": 1234,
+        "errors": []
+      }
+    },
+    "freestyle": {
+      "name": "Freestyle",
+      "sdk": "freestyle",
+      "sdk_version": "0.2.29",
+      "config": "Base snapshot freestyle/ubuntu-sm (Ubuntu 24.04 with git and Node.js LTS), 2 vCPU / 4 GiB RAM / 16 GB disk, default region.",
+      "pause": "explicit",
+      "probe": {
+        "vcpu": "2",
+        "mem_mib": "3915",
+        "arch": "x86_64",
+        "os": "Ubuntu 24.04.5 LTS",
+        "git": "2.43.0",
+        "node": "v26.15.0"
+      },
+      "cold_start": {
+        "runs": 30,
+        "failed": 0,
+        "first_output_ms": {
+          "n": 30,
+          "median": 536,
+          "p90": 663,
+          "min": 444,
+          "max": 781
+        },
+        "create_ms": {
+          "n": 30,
+          "median": 421,
+          "p90": 538,
+          "min": 349,
+          "max": 708
+        },
+        "errors": []
+      },
+      "pause_resume": {
+        "kind": "explicit",
+        "runs": 10,
+        "failed": 0,
+        "pause_ms": {
+          "n": 10,
+          "median": 309,
+          "p90": 356,
+          "min": 263,
+          "max": 358
+        },
+        "resume_ms": {
+          "n": 10,
+          "median": 321,
+          "p90": 476,
+          "min": 252,
+          "max": 554
+        },
+        "memory_kept": 10,
+        "disk_kept": 10,
+        "errors": []
+      },
+      "task": {
+        "runs": 5,
+        "failed": 0,
+        "task_ms": {
+          "n": 5,
+          "median": 20975,
+          "p90": 33033,
+          "min": 20152,
+          "max": 33033
+        },
+        "clone_ms": {
+          "n": 5,
+          "median": 1148,
+          "p90": 1501,
+          "min": 961,
+          "max": 1501
+        },
+        "setup_ms": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "install_ms": {
+          "n": 5,
+          "median": 16777,
+          "p90": 24455,
+          "min": 16190,
+          "max": 24455
+        },
+        "test_ms": {
+          "n": 5,
+          "median": 3165,
+          "p90": 10096,
+          "min": 3001,
+          "max": 10096
+        },
+        "tests_passed": 1234,
+        "errors": []
+      }
+    },
+    "lumicloud": {
+      "name": "LumiCage",
+      "sdk": "e2b",
+      "sdk_version": "2.68.0",
+      "config": "Default 'base' template (E2B's base image with git and Node.js, 2 vCPU / 1 GiB), Singapore, the only region.",
+      "pause": "explicit",
+      "probe": {
+        "vcpu": "2",
+        "mem_mib": "976",
+        "arch": "x86_64",
+        "os": "Debian GNU/Linux 12 (bookworm)",
+        "git": "2.39.5",
+        "node": "v20.9.0"
+      },
+      "cold_start": {
+        "runs": 30,
+        "failed": 0,
+        "first_output_ms": {
+          "n": 30,
+          "median": 1447,
+          "p90": 1513,
+          "min": 1139,
+          "max": 1589
+        },
+        "create_ms": {
+          "n": 30,
+          "median": 795,
+          "p90": 829,
+          "min": 473,
+          "max": 876
+        },
+        "errors": []
+      },
+      "pause_resume": {
+        "kind": "explicit",
+        "runs": 10,
+        "failed": 0,
+        "pause_ms": {
+          "n": 10,
+          "median": 277,
+          "p90": 302,
+          "min": 262,
+          "max": 305
+        },
+        "resume_ms": {
+          "n": 10,
+          "median": 1345,
+          "p90": 1427,
+          "min": 1251,
+          "max": 1445
+        },
+        "memory_kept": 10,
+        "disk_kept": 10,
+        "errors": []
+      },
+      "task": {
+        "runs": 5,
+        "failed": 0,
+        "task_ms": {
+          "n": 5,
+          "median": 20515,
+          "p90": 21370,
+          "min": 19722,
+          "max": 21370
+        },
+        "clone_ms": {
+          "n": 5,
+          "median": 2013,
+          "p90": 2105,
+          "min": 1961,
+          "max": 2105
+        },
+        "setup_ms": {
+          "n": 0,
+          "median": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "install_ms": {
+          "n": 5,
+          "median": 14376,
+          "p90": 15375,
+          "min": 13805,
+          "max": 15375
+        },
+        "test_ms": {
+          "n": 5,
+          "median": 3836,
+          "p90": 4436,
+          "min": 3718,
+          "max": 4436
+        },
+        "tests_passed": 1231,
+        "errors": []
+      }
+    },
+    "miosa": {
+      "name": "MIOSA",
+      "sdk": "@miosa/sdk",
+      "sdk_version": "3.20.1",
+      "config": "Default image (template miosa-sandbox), default size small (2 vCPU / 4 GiB), Firecracker runtime, region chosen by MIOSA (all its regions are in the US).",
+      "pause": "explicit",
+      "probe": {
+        "vcpu": "2",
+        "mem_mib": "3939",
+        "arch": "x86_64",
+        "os": "Debian GNU/Linux 12 (bookworm)",
+        "git": "2.39.5",
+        "node": "v22.23.5"
+      },
+      "cold_start": {
+        "runs": 30,
+        "failed": 0,
+        "first_output_ms": {
+          "n": 30,
+          "median": 657,
+          "p90": 732,
+          "min": 476,
+          "max": 2395
+        },
+        "create_ms": {
+          "n": 30,
+          "median": 515,
+          "p90": 577,
+          "min": 357,
+          "max": 1990
+        },
+        "errors": []
+      },
+      "pause_resume": {
+        "kind": "explicit",
+        "runs": 10,
+        "failed": 0,
+        "pause_ms": {
+          "n": 10,
+          "median": 24938,
+          "p90": 26293,
+          "min": 23859,
+          "max": 28189
+        },
+        "resume_ms": {
+          "n": 10,
+          "median": 555,
+          "p90": 640,
+          "min": 475,
+          "max": 673
+        },
+        "memory_kept": 10,
+        "disk_kept": 10,
+        "errors": []
+      },
+      "task": {
+        "runs": 5,
+        "failed": 0,
+        "task_ms": {
+          "n": 5,
+          "median": 12957,
+          "p90": 13415,
+          "min": 10854,
+          "max": 13415
+        },
+        "clone_ms": {
+          "n": 5,
+          "median": 526,
+          "p90": 699,
+          "min": 411,
+          "max": 699
+        },
+        "setup_ms": {
+          "n": 5,
+          "median": 133,
+          "p90": 180,
+          "min": 131,
+          "max": 180
+        },
+        "install_ms": {
+          "n": 5,
+          "median": 10566,
+          "p90": 11225,
+          "min": 8770,
+          "max": 11225
+        },
+        "test_ms": {
+          "n": 5,
+          "median": 1677,
+          "p90": 1692,
+          "min": 1664,
+          "max": 1692
+        },
+        "tests_passed": 1234,
+        "errors": []
+      }
+    },
+    "pc-place": {
+      "name": "PC Place",
+      "sdk": "e2b",
+      "sdk_version": "2.68.0",
+      "config": "Default 'base' template (Ubuntu 26.04 VM with git and Node.js, 1 vCPU / 1 GB), US data centers (Virginia or Texas).",
+      "pause": "explicit",
+      "probe": {
+        "vcpu": "1",
+        "mem_mib": "800",
+        "arch": "x86_64",
+        "os": "Ubuntu 26.04.1 LTS",
+        "git": "2.53.0",
+        "node": "v26.15.1"
+      },
+      "cold_start": {
+        "runs": 30,
+        "failed": 0,
+        "first_output_ms": {
+          "n": 30,
+          "median": 4607,
+          "p90": 5246,
+          "min": 3078,
+          "max": 6536
+        },
+        "create_ms": {
+          "n": 30,
+          "median": 3927,
+          "p90": 4489,
+          "min": 2215,
+          "max": 5801
+        },
+        "errors": []
+      },
+      "pause_resume": null,
+      "task": null
+    }
+  }
+}

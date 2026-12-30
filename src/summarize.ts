@@ -103,8 +103,11 @@ export function summarize(dir: string) {
       .sort(([, a], [, b]) => (a.cold_start?.first_output_ms.median ?? 1e12) - (b.cold_start?.first_output_ms.median ?? 1e12))
       .map(([slug, p]) => {
         const c = p.cold_start, pr = p.pause_resume, t = p.task;
-        return `| ${p.name ?? slug} | ${p.sdk ?? ''} ${p.sdk_version ?? ''} | ${s(c?.first_output_ms.median)} | ${s(c?.first_output_ms.p90)} | ${c ? `${c.runs - c.failed}/${c.runs}` : '–'} | ${pr ? s(pr.pause_ms.median) : 'not offered'} | ${pr ? s(pr.resume_ms.median) : '–'} | ${pr ? `${pr.memory_kept}/${pr.runs - pr.failed}` : '–'} | ${s(t?.task_ms.median)} | ${t ? `${t.runs - t.failed}/${t.runs}` : '–'} |`;
+        const notTested = summary.runs.some((r: any) => r.skipped?.[slug]);
+        return `| ${p.name ?? slug} | ${p.sdk ?? ''} ${p.sdk_version ?? ''} | ${s(c?.first_output_ms.median)} | ${s(c?.first_output_ms.p90)} | ${c ? `${c.runs - c.failed}/${c.runs}` : '–'} | ${pr ? s(pr.pause_ms.median) : notTested ? 'not tested' : 'not offered'} | ${pr ? s(pr.resume_ms.median) : '–'} | ${pr ? `${pr.memory_kept}/${pr.runs - pr.failed}` : '–'} | ${s(t?.task_ms.median)} | ${t ? `${t.runs - t.failed}/${t.runs}` : '–'} |`;
       }),
+    '',
+    ...summary.runs.flatMap((r: any) => Object.entries(r.skipped ?? {}).map(([slug, why]) => `- ${slug}: ${why}`)),
     '',
   ];
   writeFileSync(join(dir, 'summary.md'), lines.join('\n'));
