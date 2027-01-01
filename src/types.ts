@@ -52,6 +52,11 @@ export interface Provider {
    */
   createsPerDay?: number;
   /**
+   * For free tiers with a fixed compute allowance: true when an error says the allowance is used up. The
+   * runner then stops testing the provider and records the error as the reason; that test is not a failure.
+   */
+  allowanceExhausted?(error: unknown): boolean;
+  /**
    * Shell command run before the task when the image lacks git or Node.js (for example an apt-get
    * install). Timed separately as setup_ms and not counted in task_ms.
    */

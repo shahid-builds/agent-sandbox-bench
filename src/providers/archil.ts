@@ -1,9 +1,10 @@
 import { Archil, ArchilError, type Sandbox as ArchilSandbox } from 'archil';
 import { benchName, need, type Provider, type Sandbox } from '../types.js';
 
-// 20 minutes: room for the task; the Free plan caps a session at 30 minutes. onTimeout 'delete' then removes
-// a leaked sandbox instead of pausing it (https://docs.archil.com/compute/sandboxes/introduction, "Setting a time to live").
-const LIFETIME_S = 20 * 60;
+// 10 minutes: the task takes well under a minute, and the Free plan caps a session at 30 minutes. A short ask
+// still fits when little of the monthly allowance is left. onTimeout 'delete' then removes a leaked sandbox
+// instead of pausing it (https://docs.archil.com/compute/sandboxes/introduction, "Setting a time to live").
+const LIFETIME_S = 10 * 60;
 const TAG = { bench: 'agent-sandbox-bench' };
 const REGION = 'aws-us-east-1';
 const CONTROL_URL = 'https://control.green.us-east-1.aws.prod.archil.com';
@@ -19,6 +20,16 @@ function client(): Archil {
     s3BaseUrl: CONTROL_URL.replace('//control.', '//s3.'),
     maxThrottleWait: 0,
   });
+}
+
+// The Free plan includes 1 vCPU-hour of sandbox compute a month (https://docs.archil.com/administration/billing.md,
+// "Plan features"). The docs do not name the error for a used-up allowance, so this takes a payment-required
+// status, or a refusal whose code or message names a limit, quota or the plan. The error text is published as the reason.
+function isAllowanceExhausted(e: unknown): boolean {
+  if (!(e instanceof ArchilError)) return false;
+  if (e.status === 402) return true;
+  const text = `${e.code ?? ''} ${e.message}`;
+  return e.status === 403 && /limit|quota|allowance|usage|compute|credit|billing|plan|exceed|exhaust|insufficient/i.test(text);
 }
 
 function isNotFound(e: unknown): boolean {
@@ -54,6 +65,7 @@ const provider: Provider = {
   name: 'Archil',
   sdkPackage: 'archil',
   env: ['BENCH_ARCHIL_API_KEY'],
+  allowanceExhausted: isAllowanceExhausted,
   config: 'Default image chosen by Archil, 1 vCPU / 2 GiB (the default and the Free plan size), region aws-us-east-1 (N. Virginia).',
   // The docs disagree on the server's default image (ghcr.io/archil-data/sandbox, node:24-bookworm, or the
   // SDK's ubuntu:26.04). This installs git and Node.js only when the image lacks them, and is a no-op otherwise.

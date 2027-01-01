@@ -126,6 +126,14 @@ const ms = (a: number, b: number) => Math.round(b - a);
 const lastCreate = new Map<string, number>();
 const created = new Map<string, number>();
 const capped = (p: Provider) => p.createsPerDay != null && (created.get(p.slug) ?? 0) >= p.createsPerDay;
+// Providers whose free compute allowance ran out, with the number of sandboxes created before and the error.
+const exhausted = new Map<string, { after: number; error: string }>();
+function outOfAllowance(p: Provider, e: unknown): boolean {
+  if (!p.allowanceExhausted?.(e)) return false;
+  if (!exhausted.has(p.slug)) exhausted.set(p.slug, { after: (created.get(p.slug) ?? 1) - 1, error: clean(e) });
+  log(`${p.slug}: free allowance used up, stopping: ${clean(e)}`);
+  return true;
+}
 // Called before a test starts its clock, so the wait for a provider's creation limit is never timed.
 async function throttle(p: Provider) {
   const wait = (lastCreate.get(p.slug) ?? -Infinity) + (p.minCreateIntervalMs ?? 0) - Date.now();
@@ -203,6 +211,7 @@ async function coldStart(p: Provider, round: number) {
     log(`${p.slug} cold #${round}: ${ms(t0, t2)} ms (create ${ms(t0, t1)} ms)`);
   } catch (e) {
     await destroyQuietly(sb);
+    if (outOfAllowance(p, e)) return;
     write({ started_utc: started, provider: p.slug, test: 'cold_start', round, ok: false, error: clean(e) });
     log(`${p.slug} cold #${round}: FAILED ${clean(e)}`);
   }
@@ -257,6 +266,7 @@ async function pauseResume(p: Provider, round: number) {
     log(`${p.slug} pause #${round}: pause ${ms(t0, t1)} ms, resume ${ms(t2, t3)} ms, memory ${memory == null ? 'not testable' : memory ? 'kept' : 'lost'}, disk ${disk ? 'kept' : 'lost'}, ${sameBoot == null ? 'boot unknown' : sameBoot ? 'same boot' : 'rebooted'}`);
   } catch (e) {
     await destroyQuietly(sb);
+    if (outOfAllowance(p, e)) return;
     write({ started_utc: started, provider: p.slug, test: 'pause_resume', round, ok: false, pause_kind: ps.kind, error: clean(e) });
     log(`${p.slug} pause #${round}: FAILED ${clean(e)}`);
   }
@@ -296,6 +306,7 @@ async function task(p: Provider, round: number) {
     log(`${p.slug} task #${round}: ${ms(a, d)} ms (clone ${ms(a, b)}, install ${ms(b, c)}, test ${ms(c, d)}), ${passing} tests passed`);
   } catch (e) {
     await destroyQuietly(sb);
+    if (outOfAllowance(p, e)) return;
     write({ started_utc: started, provider: p.slug, test: 'task', round, ok: false, error: clean(e) });
     log(`${p.slug} task #${round}: FAILED ${clean(e)}`);
   }
@@ -388,12 +399,14 @@ async function main() {
       await withTimeout(sb.exec(COLD_COMMAND, { timeoutMs: 60_000 }), 90_000, 'first command');
       write({ started_utc: new Date().toISOString(), provider: p.slug, test: 'warmup', round: 0, ok: true, first_output_ms: ms(t, performance.now()) });
     } catch (e) {
-      write({ started_utc: new Date().toISOString(), provider: p.slug, test: 'warmup', round: 0, ok: false, error: clean(e) });
-      log(`${p.slug} warm-up: FAILED ${clean(e)}`);
+      if (!outOfAllowance(p, e)) {
+        write({ started_utc: new Date().toISOString(), provider: p.slug, test: 'warmup', round: 0, ok: false, error: clean(e) });
+        log(`${p.slug} warm-up: FAILED ${clean(e)}`);
+      }
     }
     await destroyQuietly(sb);
   }
-  const open = (ps: Provider[]) => ps.filter((p) => !capped(p));
+  const open = (ps: Provider[]) => ps.filter((p) => !capped(p) && !exhausted.has(p.slug));
   for (let r = 1; r <= opts.cold; r++) for (const p of shuffle(open(providers))) await coldStart(p, r);
   saveMeta();
   for (let r = 1; r <= opts.pause; r++) for (const p of shuffle(open(providers.filter((p) => p.pause)))) await pauseResume(p, r);
@@ -401,6 +414,9 @@ async function main() {
   for (const p of providers.filter(capped)) {
     meta.skipped[p.slug] = `stopped after ${p.createsPerDay} sandboxes: the free tier allows ${p.createsPerDay} new sandboxes a day`;
     log(`${p.slug}: ${meta.skipped[p.slug]}`);
+  }
+  for (const [slug, x] of exhausted) {
+    meta.skipped[slug] = `free allowance ran out after ${x.after} sandboxes (${x.error})`;
   }
 
   await sweep();

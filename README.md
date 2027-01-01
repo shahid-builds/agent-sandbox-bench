@@ -21,6 +21,7 @@ The task clones [expressjs/express](https://github.com/expressjs/express) at tag
 - Rounds are interleaved: in each round every provider runs once, in a random order (the seed is saved), so all providers share the same hours and network conditions.
 - Each provider uses its default image or template unless it lacks git and Node.js, and the default size unless its create call accepts a size directly. The image, size and region of each provider are in [`src/providers`](src/providers) and in each run's `meta-*.json`, together with the vCPU count, memory and OS the sandbox reported.
 - A provider whose free tier caps new sandboxes per day (`createsPerDay` in its adapter) gets only that many creates per run, all used for cold starts and with no warm-up; its other tests are recorded as skipped. CreateOS (10 a day) is left out of the default run for that reason.
+- A provider whose free tier is a fixed amount of compute (`allowanceExhausted` in its adapter, for example Archil's 1 vCPU-hour a month) is stopped when the provider says the allowance is used up. Tests it finished are kept, the test that hit the limit is not counted as a failure, and the summary records the provider's error as the reason.
 - Failed runs are kept in the CSV with their error and left out of the timings. Medians and p90 use only successful runs; p90 is the nearest-rank value.
 - Credentials and the runner's IP address are never written to the results.
 
