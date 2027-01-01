@@ -11,7 +11,8 @@ Results are published with each run under [`results/`](results), with the raw CS
 | Cold start | Just before the SDK's create call | When the output of `echo ready` arrives back | 30 per provider |
 | Pause | Just before the pause call | When the provider reports the sandbox paused | 10 |
 | Resume | Just before the resume call (after 10 s paused) | When the output of the first command after resume arrives | 10 |
-| Memory kept | A background `sleep` started before the pause is still running after resume | | 10 |
+| Memory kept | A background `sleep` started before the pause is still running after resume. It is checked again just before the pause; if it is already gone (some providers end every process when a command finishes), memory counts as not testable, not as lost | | 10 |
+| Same boot | The kernel's boot ID is the same before the pause and after resume, so the sandbox was restored rather than rebooted | | 10 |
 | Task | Just before `git clone` | When `npm test` finishes | 5 |
 
 The task clones [expressjs/express](https://github.com/expressjs/express) at tag `v5.1.0` (depth 1), runs `npm install`, then `npm test` (1,234 tests). A run counts only when every test passes. Clone, install and test are timed separately as well; the sandbox's own start is not part of the task time.
@@ -62,7 +63,7 @@ On GitHub: fork this repo, add the `BENCH_*` secrets you have under Settings →
 
 Each run appends rows to `results/<date>/runs.csv` and writes `meta-<run>.json` (runner location, Node.js version, harness commit, SDK versions, sandbox probes). `src/summarize.ts` turns a folder into `summary.json` and `summary.md`.
 
-`runs.csv` columns: `run_id, started_utc, provider, test, round, ok, create_ms, first_output_ms, destroy_ms, pause_kind, pause_ms, resume_ms, memory_kept, disk_kept, setup_ms, clone_ms, install_ms, test_ms, task_ms, tests_passed, error`.
+`runs.csv` columns: `run_id, started_utc, provider, test, round, ok, create_ms, first_output_ms, destroy_ms, pause_kind, pause_ms, resume_ms, memory_kept, disk_kept, same_boot, setup_ms, clone_ms, install_ms, test_ms, task_ms, tests_passed, error`.
 
 ## Limits
 

@@ -158,7 +158,7 @@ function log(s: string) {
 export const COLUMNS = [
   'run_id', 'started_utc', 'provider', 'test', 'round', 'ok',
   'create_ms', 'first_output_ms', 'destroy_ms',
-  'pause_kind', 'pause_ms', 'resume_ms', 'memory_kept', 'disk_kept',
+  'pause_kind', 'pause_ms', 'resume_ms', 'memory_kept', 'disk_kept', 'same_boot',
   'setup_ms', 'clone_ms', 'install_ms', 'test_ms', 'task_ms', 'tests_passed',
   'error',
 ] as const;
@@ -216,12 +216,17 @@ async function pauseResume(p: Provider, round: number) {
   try {
     sb = await create(p);
     const setup = await sb.exec(
-      `nohup ${SLEEPER} >/dev/null 2>&1 & echo "pid=$!"; echo disk-ok > "\${HOME:-/root}/bench-disk.txt" && echo wrote`,
+      `nohup ${SLEEPER} >/dev/null 2>&1 & echo "pid=$!"; echo "boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)"; echo disk-ok > "\${HOME:-/root}/bench-disk.txt" && echo wrote`,
       { timeoutMs: 60_000 },
     );
     const pid = /pid=(\d+)/.exec(setup.stdout)?.[1];
     if (!pid || !setup.stdout.includes('wrote')) throw new Error(`setup failed: ${setup.stdout.slice(0, 80)} ${setup.stderr.slice(0, 120)}`);
+    const boot = /boot=(\S+)/.exec(setup.stdout)?.[1] ?? null;
     await sleep(3_000);
+    // Control: some providers end every process when a command finishes. If the process is already gone before
+    // the pause, the memory check after resume says nothing, so it is recorded as not tested, not as lost.
+    const before = await sb.exec(`[ -d /proc/${pid} ] && echo alive || echo gone`, { timeoutMs: 60_000 });
+    const testable = before.stdout.includes('alive');
     const t0 = performance.now();
     await withTimeout(ps.pause(sb), 300_000, 'pause');
     const t1 = performance.now();
@@ -231,7 +236,7 @@ async function pauseResume(p: Provider, round: number) {
     sb = sb2;
     const r = await withTimeout(
       sb2.exec(
-        `if grep -q 86399 /proc/${pid}/cmdline 2>/dev/null; then echo mem=alive; else echo mem=gone; fi; cat "\${HOME:-/root}/bench-disk.txt" 2>/dev/null || echo nodisk`,
+        `if grep -q 86399 /proc/${pid}/cmdline 2>/dev/null; then echo mem=alive; else echo mem=gone; fi; echo "boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)"; cat "\${HOME:-/root}/bench-disk.txt" 2>/dev/null || echo nodisk`,
         { timeoutMs: 60_000 },
       ),
       90_000,
@@ -239,14 +244,17 @@ async function pauseResume(p: Provider, round: number) {
     );
     const t3 = performance.now();
     if (!/mem=(alive|gone)/.test(r.stdout)) throw new Error(`check after resume returned exit ${r.exitCode}: ${r.stdout.slice(0, 80)} ${r.stderr.slice(0, 80)}`);
-    const memory = r.stdout.includes('mem=alive');
+    const memory = testable ? r.stdout.includes('mem=alive') : null;
     const disk = r.stdout.includes('disk-ok');
+    // Same kernel boot before and after: the sandbox was restored, not rebooted.
+    const boot2 = /boot=(\S+)/.exec(r.stdout)?.[1] ?? null;
+    const sameBoot = boot && boot2 ? boot === boot2 : null;
     const d = await destroyQuietly(sb);
     write({
       started_utc: started, provider: p.slug, test: 'pause_resume', round, ok: true, destroy_ms: d,
-      pause_kind: ps.kind, pause_ms: ms(t0, t1), resume_ms: ms(t2, t3), memory_kept: memory, disk_kept: disk,
+      pause_kind: ps.kind, pause_ms: ms(t0, t1), resume_ms: ms(t2, t3), memory_kept: memory, disk_kept: disk, same_boot: sameBoot,
     });
-    log(`${p.slug} pause #${round}: pause ${ms(t0, t1)} ms, resume ${ms(t2, t3)} ms, memory ${memory ? 'kept' : 'lost'}, disk ${disk ? 'kept' : 'lost'}`);
+    log(`${p.slug} pause #${round}: pause ${ms(t0, t1)} ms, resume ${ms(t2, t3)} ms, memory ${memory == null ? 'not testable' : memory ? 'kept' : 'lost'}, disk ${disk ? 'kept' : 'lost'}, ${sameBoot == null ? 'boot unknown' : sameBoot ? 'same boot' : 'rebooted'}`);
   } catch (e) {
     await destroyQuietly(sb);
     write({ started_utc: started, provider: p.slug, test: 'pause_resume', round, ok: false, pause_kind: ps.kind, error: clean(e) });

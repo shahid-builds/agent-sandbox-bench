@@ -60,6 +60,8 @@ export function summarize(dir: string) {
             pause_ms: dist(ok(pause).map((r) => num(r, 'pause_ms'))),
             resume_ms: dist(ok(pause).map((r) => num(r, 'resume_ms'))),
             memory_kept: ok(pause).filter((r) => r.memory_kept === 'true').length,
+            memory_tested: ok(pause).filter((r) => r.memory_kept !== '').length,
+            same_boot: ok(pause).filter((r) => r.same_boot === 'true').length,
             disk_kept: ok(pause).filter((r) => r.disk_kept === 'true').length,
             errors: errors(pause),
           }
@@ -104,7 +106,7 @@ export function summarize(dir: string) {
       .map(([slug, p]) => {
         const c = p.cold_start, pr = p.pause_resume, t = p.task;
         const notTested = summary.runs.some((r: any) => r.skipped?.[slug]);
-        return `| ${p.name ?? slug} | ${p.sdk ?? ''} ${p.sdk_version ?? ''} | ${s(c?.first_output_ms.median)} | ${s(c?.first_output_ms.p90)} | ${c ? `${c.runs - c.failed}/${c.runs}` : '–'} | ${pr ? s(pr.pause_ms.median) : notTested ? 'not tested' : 'not offered'} | ${pr ? s(pr.resume_ms.median) : '–'} | ${pr ? `${pr.memory_kept}/${pr.runs - pr.failed}` : '–'} | ${s(t?.task_ms.median)} | ${t ? `${t.runs - t.failed}/${t.runs}` : '–'} |`;
+        return `| ${p.name ?? slug} | ${p.sdk ?? ''} ${p.sdk_version ?? ''} | ${s(c?.first_output_ms.median)} | ${s(c?.first_output_ms.p90)} | ${c ? `${c.runs - c.failed}/${c.runs}` : '–'} | ${pr ? s(pr.pause_ms.median) : notTested ? 'not tested' : 'not offered'} | ${pr ? s(pr.resume_ms.median) : '–'} | ${pr ? (pr.memory_tested ? `${pr.memory_kept}/${pr.memory_tested}` : 'not testable') : '–'} | ${s(t?.task_ms.median)} | ${t ? `${t.runs - t.failed}/${t.runs}` : '–'} |`;
       }),
     '',
     ...summary.runs.flatMap((r: any) => Object.entries(r.skipped ?? {}).map(([slug, why]) => `- ${slug}: ${why}`)),
