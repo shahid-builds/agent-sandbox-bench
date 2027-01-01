@@ -50,9 +50,8 @@ const provider: Provider = {
   sdkPackage: 'e2b',
   env: ['BENCH_PCPLACE_API_KEY'],
   config: "Default 'base' template (Ubuntu 26.04 VM with git and Node.js, 1 vCPU / 1 GB), US data centers (Virginia or Texas).",
-  // Free credit without a card allows 30 new PCs or sandboxes in 24 hours (https://pc.place/docs/limits.md);
-  // The runner stops after 30 creates (all used for cold starts), and any test run counts against the same 24 hours.
-  createsPerDay: 30,
+  // Free credit without a card allows 60 new PCs or sandboxes in 24 hours (https://pc.place/docs/limits.md, checked
+  // 1 Jan 2027). A full run creates 46 (1 warm-up, 30 cold starts, 10 pause cycles, 5 tasks), so no cap is needed.
 
   async create() {
     const inner = await E2BSandbox.create({
