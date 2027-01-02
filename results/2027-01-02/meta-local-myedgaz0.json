@@ -1,0 +1,153 @@
+{
+  "run_id": "local-myedgaz0",
+  "started_utc": "2027-01-02T12:02:12.273Z",
+  "finished_utc": "2027-01-02T13:01:51.476Z",
+  "runner": {
+    "location": {
+      "city": "The Dalles",
+      "region": "Oregon",
+      "country": "US",
+      "network": "Google LLC"
+    },
+    "github_runner": null,
+    "node": "v26.15.1",
+    "cpus": 2,
+    "mem_gib": 4
+  },
+  "harness_commit": "3566982885dbee48b6b707c45e776c2b827c63ed",
+  "options": {
+    "providers": [
+      "e2b",
+      "freestyle",
+      "miosa",
+      "lumicloud",
+      "fly-sprites",
+      "pc-place",
+      "archil"
+    ],
+    "cold": 30,
+    "pause": 10,
+    "task": 5,
+    "pausedSeconds": 10,
+    "seed": 891331723
+  },
+  "workload": {
+    "cold_command": "echo ready",
+    "task": {
+      "repo": "https://github.com/expressjs/express.git",
+      "ref": "v5.1.0",
+      "dir": "/tmp/bench-express"
+    },
+    "paused_seconds": 10
+  },
+  "skipped": {},
+  "providers": {
+    "e2b": {
+      "name": "E2B",
+      "sdk": "e2b",
+      "sdk_version": "2.68.0",
+      "config": "Default 'base' template (Debian with Node.js and git, 2 vCPU / 512 MiB), default region.",
+      "pause": "explicit"
+    },
+    "freestyle": {
+      "name": "Freestyle",
+      "sdk": "freestyle",
+      "sdk_version": "0.2.29",
+      "config": "Base snapshot freestyle/ubuntu-sm (Ubuntu 24.04 with git and Node.js LTS), 2 vCPU / 4 GiB RAM / 16 GB disk, default region.",
+      "pause": "explicit"
+    },
+    "miosa": {
+      "name": "MIOSA",
+      "sdk": "@miosa/sdk",
+      "sdk_version": "3.20.1",
+      "config": "Default image (template miosa-sandbox), default size small (2 vCPU / 4 GiB), Firecracker runtime, region chosen by MIOSA (all its regions are in the US).",
+      "pause": "explicit"
+    },
+    "lumicloud": {
+      "name": "LumiCage",
+      "sdk": "e2b",
+      "sdk_version": "2.68.0",
+      "config": "Default 'base' template (E2B's base image with git and Node.js, 2 vCPU / 1 GiB), Singapore, the only region.",
+      "pause": "explicit"
+    },
+    "fly-sprites": {
+      "name": "Fly.io Sprites",
+      "sdk": "@fly/sprites",
+      "sdk_version": "0.3.0",
+      "config": "Sprites base image (Ubuntu with Node.js and git), default size (8 vCPU and 8 GB RAM on Sprites 2), default region (Sprites 2 runs only in iad, Virginia).",
+      "pause": "auto-idle"
+    },
+    "pc-place": {
+      "name": "PC Place",
+      "sdk": "e2b",
+      "sdk_version": "2.68.0",
+      "config": "Default 'base' template (Ubuntu 26.04 VM with git and Node.js, 1 vCPU / 1 GB), US data centers (Virginia or Texas).",
+      "pause": "explicit"
+    },
+    "archil": {
+      "name": "Archil",
+      "sdk": "archil",
+      "sdk_version": "0.2.9",
+      "config": "Default image chosen by Archil, 1 vCPU / 2 GiB (the default and the Free plan size), region aws-us-east-1 (N. Virginia).",
+      "pause": "explicit"
+    }
+  },
+  "probes": {
+    "archil": {
+      "vcpu": "1",
+      "mem_mib": "1979",
+      "arch": "x86_64",
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "git": "2.47.3",
+      "node": "v24.23.0"
+    },
+    "pc-place": {
+      "vcpu": "1",
+      "mem_mib": "800",
+      "arch": "x86_64",
+      "os": "Ubuntu 26.04.1 LTS",
+      "git": "2.53.0",
+      "node": "v26.15.1"
+    },
+    "freestyle": {
+      "vcpu": "2",
+      "mem_mib": "3915",
+      "arch": "x86_64",
+      "os": "Ubuntu 24.04.5 LTS",
+      "git": "2.43.0",
+      "node": "v26.15.0"
+    },
+    "lumicloud": {
+      "vcpu": "2",
+      "mem_mib": "976",
+      "arch": "x86_64",
+      "os": "Debian GNU/Linux 12 (bookworm)",
+      "git": "2.39.5",
+      "node": "v20.9.0"
+    },
+    "fly-sprites": {
+      "vcpu": "8",
+      "mem_mib": "7963",
+      "arch": "x86_64",
+      "os": "Ubuntu 26.04.1 LTS",
+      "git": "2.53.0",
+      "node": "v26.10.0"
+    },
+    "e2b": {
+      "vcpu": "2",
+      "mem_mib": "473",
+      "arch": "x86_64",
+      "os": "Debian GNU/Linux 12 (bookworm)",
+      "git": "2.39.5",
+      "node": "v20.9.0"
+    },
+    "miosa": {
+      "vcpu": "2",
+      "mem_mib": "3939",
+      "arch": "x86_64",
+      "os": "Debian GNU/Linux 12 (bookworm)",
+      "git": "2.39.5",
+      "node": "v22.23.5"
+    }
+  }
+}
